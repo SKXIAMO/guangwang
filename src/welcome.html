@@ -274,7 +274,7 @@
     </main>
     <script>
       document.querySelector('.start').addEventListener('click', () => {
-        const channel = window.jevuStart ?? window.webkit?.messageHandlers?.jevuStart
+        const channel = window.vedolStart ?? window.webkit?.messageHandlers?.vedolStart
         channel?.postMessage('start')
       }, { once: true })
     </script>

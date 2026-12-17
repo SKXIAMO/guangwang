@@ -99,8 +99,8 @@ async function verify() {
   const home = readFileSync(join(root, 'index.html'), 'utf8')
   const welcome = readFileSync(join(root, 'welcome/index.html'), 'utf8')
   assert.match(home, /class="landing"/)
-  assert.doesNotMatch(home, /jevuStart|\{\{/)
-  assert.match(welcome, /jevuStart/)
+  assert.doesNotMatch(home, /vedolStart|\{\{/)
+  assert.match(welcome, /vedolStart/)
   assert.doesNotMatch(
     welcome,
     /<a\s|#features|ReactNativeWebView|setTimeout|location\.|aria-busy|role="status"/,
@@ -309,7 +309,7 @@ async function verify() {
   const photo = Promise.withResolvers()
   await slow.addInitScript(() => {
     window.calls = []
-    window.jevuStart = { postMessage: (m) => window.calls.push(m) }
+    window.vedolStart = { postMessage: (m) => window.calls.push(m) }
   })
   await slow.route('**/welcome/*.webp', async (r) => {
     await photo.promise
@@ -342,7 +342,7 @@ async function verify() {
       window.calls = []
       window.webkit = {
         messageHandlers: {
-          jevuStart: {
+          vedolStart: {
             postMessage: (...args) => window.calls.push(args),
           },
         },
@@ -366,7 +366,7 @@ async function verify() {
     assert.equal(await button.innerText(), label)
     await p.close()
     pass(
-      'Only one jevuStart message, no navigation or extra requests in ' +
+      'Only one vedolStart message, no navigation or extra requests in ' +
         engine.browserType().name(),
     )
   }
