@@ -514,6 +514,7 @@ footer small {
 }
 .page small {
   display: block;
+  text-wrap: balance;
   margin-bottom: 2.2rem;
   font-size: 1rem;
   color: #625a51;

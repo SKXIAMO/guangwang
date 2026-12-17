@@ -12,7 +12,7 @@ import {
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { agreement, privacy, developerEmail, edition } from './src/documents.mjs'
+import { agreement, privacy, developerEmail, edition, contactTitle } from './src/documents.mjs'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const read = (p) => readFileSync(p, 'utf8')
@@ -182,9 +182,9 @@ const support = `<main id="main" class="page wrap">
 </main>`
 const policy = (doc) => `<main id="main" class="page wrap">
   <article>
-    <h1>${doc.title}</h1><small>Vedol &nbsp; / &nbsp; ${edition}</small><p>${doc.intro}</p>
+    <h1>${doc.title}</h1><small>${edition}</small><p>${doc.intro}</p>
     ${doc.sections.map(([title, body]) => `<h2>${title}</h2><p>${body}</p>`).join('')}
-    <h2>Contact Vedol</h2>${contact}
+    <h2>${contactTitle}</h2>${contact}
   </article>
 </main>`
 function page(path, title, description, body) {
@@ -212,7 +212,7 @@ function page(path, title, description, body) {
 </div></header>
 ${body}
 <footer><div class="wrap bar">${logo}
-  <nav aria-label="Footer"><a href="${base}support/">Support</a><a href="${base}privacy/">Privacy Policy</a><a href="${base}terms/">User Agreement</a></nav>
+  <nav aria-label="Footer"><a href="${base}support/">Support</a><a href="${base}privacy/">${privacy.title}</a><a href="${base}terms/">${agreement.title}</a></nav>
   <small>© 2026 Vedol</small>
 </div></footer>
 </body></html>`,

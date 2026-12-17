@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { strict as assert } from 'node:assert'
 import { createHash } from 'node:crypto'
-import { agreement, privacy, edition, developerEmail } from '../src/documents.mjs'
+import { agreement, privacy, edition, developerEmail, contactTitle } from '../src/documents.mjs'
 const { chromium, webkit } = createRequire(import.meta.url)('playwright')
 const remote = process.env.SITE_URL
 const origin = remote || 'https://vedol.test'
@@ -217,7 +217,9 @@ async function verify() {
           ),
         doc.sections,
       )
-      assert((await p.locator('article small').innerText()).includes(edition))
+      assert.equal(await p.locator('article h1').textContent(), doc.title)
+      assert.equal(await p.locator('article small').innerText(), edition)
+      assert.equal(await p.locator('article h2').last().innerText(), contactTitle)
       assert.equal((await p.locator('.email').textContent()).trim(), developerEmail)
       assert.equal(await p.locator('a.email').getAttribute('href'), 'mailto:' + developerEmail)
       if (w === 390) await shot(p, path, true)

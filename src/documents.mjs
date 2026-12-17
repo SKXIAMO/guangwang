@@ -1,5 +1,6 @@
-// Public website copy. Keep the data practices consistent with the app's notices.
+// Shared public copy for the website and the bundled app.
 export const edition = 'Effective December 16, 2026 · Updated December 17, 2026'
+export const contactTitle = 'Contact Vedol'
 export const developerEmail = 'zhangyuhang200866@icloud.com'
 
 export const agreement = {
@@ -33,7 +34,7 @@ export const agreement = {
     ],
     [
       'Gifts and diamonds',
-      'You can browse gifts and diamond packages. Purchases and gift transfers are currently unavailable. Diamonds and gifts have no cash value.',
+      'Diamonds and gifts have no cash value. Gift transfers are currently unavailable. If you choose a diamond package on iPhone, review the price in the App Store before confirming. A successful payment does not mean diamonds have been added to your balance. If they are pending, please contact us instead of paying again.',
     ],
     [
       'Leaving Vedol',
@@ -70,6 +71,10 @@ export const privacy = {
     [
       'Your microphone',
       'With your permission, Vedol uses your microphone while you hold the voice button to record a message. Joining a seat in a dance room also turns on your microphone. Vedol does not record or broadcast live room audio. You can turn off microphone access in your device settings.',
+    ],
+    [
+      'In-app purchases',
+      'If you make a purchase, Apple processes the payment. Vedol sends Apple the product you chose and a purchase reference linked to your account. The app receives the transaction ID and App Store receipt on your device so it can show the payment status. Vedol does not upload the receipt to its servers.',
     ],
     [
       'Reports and support',
