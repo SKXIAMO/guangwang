@@ -1,0 +1,341 @@
+import { createRequire } from 'node:module'
+import { execFileSync } from 'node:child_process'
+import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { strict as assert } from 'node:assert'
+import { createHash } from 'node:crypto'
+import { agreement, privacy, edition, developerEmail } from '../src/documents.mjs'
+const { chromium, webkit } = createRequire(import.meta.url)('playwright')
+const remote = process.env.SITE_URL
+const origin = remote || 'https://vedol.test'
+const root = mkdtempSync(join(tmpdir(), 'vedol-site-'))
+const output = process.env.REPORT || 'reports/' + (remote ? 'live' : 'zip')
+const zip = 'delivery/vedol-site.zip'
+execFileSync('unzip', ['-q', zip, '-d', root])
+mkdirSync(output, { recursive: true })
+const report = {
+  origin,
+  zip: createHash('sha256').update(readFileSync(zip)).digest('hex'),
+  checks: [],
+  errors: [],
+}
+const pass = (name) => report.checks.push(name)
+const chrome = await chromium.launch({ channel: 'chrome' })
+let apple
+async function visit(width, height, extra = {}, browser = chrome) {
+  const page = await browser.newPage({
+    viewport: { width, height },
+    isMobile: width < 800,
+    hasTouch: width < 800,
+    ...extra,
+  })
+  page.setDefaultTimeout(remote ? 16000 : 6000)
+  page.on('pageerror', (err) => report.errors.push(err.message))
+  page.on('response', (r) => {
+    if (r.status() >= 400) report.errors.push(r.status() + ' ' + r.url())
+  })
+  if (!remote)
+    await page.context().route(origin + '/**', (route) => {
+      const name = new URL(route.request().url()).pathname
+      const path = join(root, name + (name.endsWith('/') ? 'index.html' : ''))
+      return existsSync(path) ? route.fulfill({ path }) : route.fulfill({ status: 404 })
+    })
+  return page
+}
+async function go(page, path = '/') {
+  const r = await page.goto(origin + path)
+  assert.equal(r.status(), 200)
+  await page.evaluate(() => document.fonts.ready)
+  const excess = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  assert(excess < 2, path + ' overflows by ' + excess)
+}
+async function shot(page, name, fullPage = false) {
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await Promise.allSettled(
+      [...document.images].filter((i) => i.loading != 'lazy' || i.complete).map((i) => i.decode()),
+    )
+  })
+  await page.screenshot({ path: join(output, name + '.png'), animations: 'disabled', fullPage })
+}
+async function gallery() {
+  for (const [w, h] of [
+    [1440, 900],
+    [375, 812],
+    [320, 568],
+    [844, 390],
+    [768, 1024],
+  ]) {
+    const p = await visit(w, h)
+    await go(p)
+    await p
+      .locator('.phone img')
+      .first()
+      .evaluate((el) => {
+        el.loading = 'eager'
+        return el.decode().catch(() => {})
+      })
+    await shot(p, 'home-' + w, true)
+    await go(p, '/welcome/')
+    await shot(p, 'welcome-' + w)
+    await p.close()
+  }
+  const p = await visit(390, 844)
+  for (const route of ['privacy', 'support', 'terms']) {
+    await go(p, '/' + route + '/')
+    await shot(p, route)
+  }
+  await p.close()
+}
+async function verify() {
+  apple = await webkit.launch()
+  for (const [w, h, engine] of [
+    [1440, 900, chrome],
+    [375, 812, chrome],
+    [390, 844, apple],
+    [320, 568, chrome],
+    [844, 390, apple],
+  ]) {
+    const p = await visit(w, h, {}, engine)
+    const events = []
+    p.on('request', (r) => events.push(new URL(r.url()).pathname))
+    await go(p, '/welcome/')
+    const button = p.locator('.start')
+    const bounds = await button.boundingBox()
+    assert(bounds.y + bounds.height <= h + 1, 'Start off-screen ' + w)
+    assert(
+      await p
+        .locator('h1')
+        .evaluate((el) => el.clientHeight < parseFloat(getComputedStyle(el).lineHeight) * 2.2),
+      'Wrapped title ' + w,
+    )
+    await shot(p, 'welcome-' + w)
+    await p.reload()
+    assert(
+      events.every((path) => path.startsWith('/welcome/')),
+      events.join(','),
+    )
+    await button.click()
+    await p.waitForURL(origin + '/#features')
+    await go(p)
+    await p
+      .locator('.phone img')
+      .first()
+      .evaluate((el) => {
+        el.loading = 'eager'
+        return el.decode().catch(() => {})
+      })
+    await p.waitForFunction(() => document.querySelector('.phone img').naturalWidth > 0)
+    await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+    if (w === 1440 || w === 375) await shot(p, 'site-' + w, true)
+    await shot(p, 'hero-' + w)
+    if (w === 320) assert((await p.locator('.button').boundingBox()).y < h - 43)
+    await p.locator('.intro .button').click()
+    await p.waitForURL(origin + '/#features')
+    const steps = p.locator('.steps summary')
+    const preview = p.locator('.phone img:not([hidden])')
+    await steps.nth(1).click()
+    assert.match(await preview.getAttribute('src'), /publish/)
+    await steps.nth(1).press('ArrowDown')
+    assert.match(await preview.getAttribute('src'), /rooms/)
+    await p
+      .locator('.steps')
+      .evaluate((n) => [0, 2, 0, 1, 2].forEach((i) => n.querySelectorAll('summary')[i].click()))
+    assert.match(await preview.getAttribute('src'), /rooms/)
+    await p.waitForFunction(() => {
+      const img = document.querySelector('.phone img:not([hidden])')
+      return img.complete && img.naturalWidth > 0 && img.currentSrc.endsWith('rooms.webp')
+    })
+    if (w === 1440 || w === 375)
+      await p
+        .locator('.showcase')
+        .screenshot({ path: join(output, 'rooms-' + w + '.png'), animations: 'disabled' })
+    const question = p.locator('.answers details').first()
+    await question.locator('summary').click()
+    assert(await question.locator('p').isVisible())
+    await question.locator('summary').click()
+    assert(!(await question.locator('p').isVisible()))
+    await p.locator('.textlink').click()
+    await p.waitForURL(origin + '/support/')
+    const item = p.locator('details').last()
+    await item.locator('summary').click()
+    assert.match(await item.innerText(), /Delete Account/)
+    assert.equal(await p.locator('a.email').getAttribute('href'), 'mailto:' + developerEmail)
+    if (w === 390) await shot(p, 'support', true)
+    for (const [path, doc] of [
+      ['privacy', privacy],
+      ['terms', agreement],
+    ]) {
+      await p.locator('footer nav a').filter({ hasText: doc.title }).click()
+      await p.waitForURL(origin + '/' + path + '/')
+      await go(p, '/' + path + '/')
+      await p.reload()
+      assert.equal(await p.locator('article > p').first().innerText(), doc.intro)
+      assert.deepEqual(
+        await p
+          .locator('article h2 + p')
+          .evaluateAll((nodes) =>
+            nodes.map((node) => [node.previousElementSibling.textContent, node.textContent]),
+          ),
+        doc.sections,
+      )
+      assert.match(await p.locator('article small').innerText(), new RegExp(edition))
+      assert.equal((await p.locator('.email').textContent()).trim(), developerEmail)
+      assert.equal(await p.locator('a.email').getAttribute('href'), 'mailto:' + developerEmail)
+      if (w === 390) await shot(p, path)
+    }
+    await p.locator('header .brand').click()
+    await p.waitForURL(origin + '/')
+    await p.close()
+    pass([
+      w,
+      h,
+      engine === chrome ? 'Chrome' : 'WebKit',
+      'welcome first paint, reload, CTA, app preview, FAQ, support and legal copy',
+    ])
+  }
+  const cold = await visit(375, 812)
+  const cdp = await cold.context().newCDPSession(cold)
+  await cdp.send('Network.enable')
+  if (remote)
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 150,
+      downloadThroughput: 187500,
+      uploadThroughput: 93750,
+    })
+  const requests = []
+  cold.on('request', (r) => requests.push(new URL(r.url()).pathname))
+  await cold.addInitScript(() => {
+    new MutationObserver((m, observer) => {
+      if (document.querySelector('.start')) {
+        observer.disconnect()
+        requestAnimationFrame(() => {
+          window.readyAt = performance.now()
+        })
+      }
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await go(cold, '/welcome/')
+  await cold.waitForFunction(() => window.readyAt > 0)
+  await cold.waitForTimeout(300)
+  const perf = () =>
+    cold.evaluate(() => {
+      const all = [
+        ...performance.getEntriesByType('navigation'),
+        ...performance.getEntriesByType('resource'),
+      ].filter((r) => r.name.startsWith(location.origin))
+      return {
+        requests: all.length,
+        bytes: all.reduce((n, r) => n + r.transferSize, 0),
+        firstContentMs: Math.round(
+          performance.getEntriesByName('first-contentful-paint')[0]?.startTime || 0,
+        ),
+        buttonFrameMs: Math.round(window.readyAt),
+        cached: all.filter((a) => a.transferSize === 0 && a.decodedBodySize > 0).length,
+      }
+    })
+  report.welcome = {
+    network: remote ? '150ms latency, 1.5 Mbps down' : 'intercepted ZIP',
+    cold: await perf(),
+  }
+  await go(cold, '/welcome/')
+  await cold.waitForTimeout(300)
+  report.welcome.repeat = await perf()
+  report.welcome.externalRequests = requests.filter((name) => !name.startsWith('/welcome/')).length
+  assert.equal(report.welcome.externalRequests, 0)
+  await cold.close()
+  for (const bridge of ['jevuStart', 'ReactNativeWebView', 'wk', 'error']) {
+    const p = await visit(375, 812)
+    await p.addInitScript((bridge) => {
+      window.calls = []
+      const target = {
+        postMessage: (m) => {
+          if (bridge === 'error') throw Error('offline')
+          window.calls.push(m)
+        },
+      }
+      if (bridge === 'wk') window.webkit = { messageHandlers: { jevuStart: target } }
+      else window[bridge === 'error' ? 'jevuStart' : bridge] = target
+    }, bridge)
+    const assets = []
+    await p.route('**/*', async (r) => {
+      const path = new URL(r.request().url()).pathname
+      if (!path.startsWith('/welcome/')) {
+        assets.push(path)
+        return r.abort()
+      }
+      if (path.endsWith('webp')) return r.abort()
+      return r.fallback()
+    })
+    await go(p, '/welcome/')
+    await p.locator('.start').evaluate((el) => {
+      el.click()
+      el.click()
+    })
+    if (bridge === 'error') {
+      assert(await p.locator('[role=status]').isVisible())
+      assert.equal(await p.locator('.start').getAttribute('aria-busy'), null)
+    } else {
+      assert.deepEqual(await p.evaluate(() => window.calls), [
+        bridge === 'ReactNativeWebView' ? 'enter' : 'start',
+      ])
+    }
+    assert.deepEqual(assets, [])
+    assert(p.url().endsWith('/welcome/'))
+    await p.close()
+    pass('Isolated welcome, no photo, bridge ' + bridge)
+  }
+  const jsOff = await visit(375, 812, { javaScriptEnabled: false })
+  await go(jsOff)
+  await jsOff.locator('.intro .button').click()
+  await jsOff.locator('.steps summary').nth(1).click()
+  assert(await jsOff.locator('.steps details').nth(1).locator('p').isVisible())
+  await go(jsOff, '/welcome/')
+  await jsOff.locator('.start').click()
+  await jsOff.waitForURL(origin + '/#features')
+  await jsOff.close()
+  const quiet = await visit(375, 812, { reducedMotion: 'reduce' })
+  for (const path of ['/', '/welcome/']) {
+    await go(quiet, path)
+    assert.equal(await quiet.evaluate(() => document.getAnimations().length), 0)
+  }
+  await quiet.close()
+  pass('Script-free navigation, reduced motion')
+  const motion = await visit(1440, 900)
+  await motion.addInitScript(() => {
+    window.motion = []
+    document.addEventListener('animationstart', (e) => window.motion.push(e.animationName))
+  })
+  await go(motion)
+  await motion.locator('.intro .button').click()
+  await motion.locator('.steps summary').nth(1).click()
+  await motion.waitForFunction(() =>
+    ['enter', 'rise', 'reveal', 'screen'].every((x) => window.motion.includes(x)),
+  )
+  await motion.close()
+  pass('Hero entry, scroll reveal and preview transitions')
+  if (remote) {
+    const p = await visit(375, 812)
+    for (const path of ['/users', '/users/', '/privacy', '/welcome', '/support']) {
+      const r = await p.goto(origin + path)
+      assert.equal(r.status(), 200)
+      const active = new URL(p.url()).pathname
+      assert.equal(active, path.startsWith('/users') ? '/terms/' : path + '/')
+    }
+    await p.close()
+    pass('Existing URLs and clean URLs')
+  }
+}
+try {
+  if (process.env.GALLERY === '1') await gallery()
+  else await verify()
+  assert.deepEqual(report.errors, [])
+  console.log('Passed', report.checks.length, 'groups', report.welcome || 'gallery')
+} finally {
+  writeFileSync(join(output, 'checks.json'), JSON.stringify(report, null, 2) + '\n')
+  await chrome.close()
+  if (apple) await apple.close()
+  rmSync(root, { recursive: true, force: true })
+}

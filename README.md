@@ -1,88 +1,37 @@
-<p align='center'>
-  <img src='https://user-images.githubusercontent.com/11247099/111864893-a457fd00-899e-11eb-9f05-f4b88987541d.png' alt='Vitesse - Opinionated Vite Starter Template' width='600'/>
-</p>
+# Vedol
 
-<h6 align='center'>
-<a href="https://vitesse-lite.netlify.app/">Live Demo</a>
-</h6>
+This branch builds the public website for https://app.8en9nd4j.link/. It contains no mobile application bundle, account client, analytics or private service configuration.
 
-<h5 align='center'>
-<b>Lightweight version of <a href="https://github.com/antfu/vitesse">Vitesse</a></b>
-</h5>
+## Build
 
-<br>
+Use Node.js 22.14 or newer. The production build uses Node's standard library. From the root of this project run
 
-<p align='center'>
-<b>English</b> | <a href="https://github.com/antfu/vitesse-lite/blob/main/README.zh-CN.md">简体中文</a>
-<!-- Contributors: Thanks for geting interested, however we DON'T accept new transitions to the README, thanks. -->
-</p>
-
-## Features
-
-- ⚡️ [Vue 3](https://github.com/vuejs/core), [Vite 3](https://github.com/vitejs/vite), [pnpm](https://pnpm.io/), [ESBuild](https://github.com/evanw/esbuild) - born with fastness
-
-- 🗂 [File based routing](./src/pages)
-
-- 📦 [Components auto importing](./src/components)
-
-- 🎨 [UnoCSS](https://github.com/antfu/unocss) - The instant on-demand atomic CSS engine.
-
-- 😃 Use icons from any icon sets in [Pure CSS](https://github.com/antfu/unocss/tree/main/packages/preset-icons)
-
-- 🔥 Use the [new `<script setup>` style](https://github.com/vuejs/rfcs/pull/227)
-
-- ✅ Use [Vitest](http://vitest.dev/) for unit and components testing
-
-- 🦾 TypeScript, of course
-
-- ☁️ Deploy on Netlify, zero-config
-
-
-<br>
-
-See [Vitesse](https://github.com/antfu/vitesse) for full featureset.
-
-
-## Dropped Features from [Vitesse](https://github.com/antfu/vitesse)
-
-- ~~i18n~~
-- ~~Layouts~~
-- ~~SSG~~
-- ~~PWA~~
-- ~~Markdown~~
-
-## Pre-packed
-
-### UI Frameworks
-
-- [UnoCSS](https://github.com/antfu/unocss) - The instant on-demand atomic CSS engine.
-
-### Icons
-
-- [Iconify](https://iconify.design) - use icons from any icon sets [🔍Icônes](https://icones.netlify.app/)
-- [Pure CSS Icons via UnoCSS](https://github.com/antfu/unocss/tree/main/packages/preset-icons)
-
-### Plugins
-
-- [Vue Router](https://github.com/vuejs/vue-router)
-  - [`vite-plugin-pages`](https://github.com/hannoeru/vite-plugin-pages) - file system based routing
-- [`unplugin-auto-import`](https://github.com/antfu/unplugin-auto-import) - Directly use Vue Composition API and others without importing
-- [`unplugin-vue-components`](https://github.com/antfu/unplugin-vue-components) - components auto import
-- [`unplugin-vue-macros`](https://github.com/sxzz/unplugin-vue-macros) - Explore and extend more macros and syntax sugar to Vue.
-- [VueUse](https://github.com/antfu/vueuse) - collection of useful composition APIs
-
-## Try it now!
-
-### GitHub Template
-
-[Create a repo from this template on GitHub](https://github.com/antfu/vitesse-lite/generate).
-
-### Clone to local
-
-If you prefer to do it manually with the cleaner git history
-
-```bash
-npx degit antfu/vitesse-lite my-vitesse-app
-cd my-vitesse-app
-pnpm i # If you don't have pnpm installed, run: npm install -g pnpm
+```sh
+node build.mjs
+node build.mjs --zip
 ```
+
+The optional archive command uses the system zip utility. The publish directory is `build/site/`. The upload artifact is `delivery/vedol-site.zip`, with both HTML entry points at their final paths. Netlify builds the Vedol branch with `netlify.toml`.
+
+## Routes
+
+- `/` contains the introduction and the illustrated product tour.
+- `/support/` contains the support email and help topics.
+- `/privacy/` and `/terms/` use the app copy in `src/documents.mjs`. Check this file against the app's current English text and contact before each release. Legacy `/users` redirects to the agreement.
+- `/welcome/` is a self-contained welcome screen. The initial document includes the button, styles and bridge script. Content-hashed files live under this path. No site-wide script, preload, service worker or API request is required.
+
+The start button sends the string `start` to the host's jevuStart channel, including its WKWebView form. If only ReactNativeWebView is available it sends `enter`. An ordinary browser follows the link to the feature tour. Repeated taps are suppressed while the host responds. The page accepts no destination supplied by a query parameter.
+
+## Checks
+
+The tests use Playwright, Chrome, Playwright WebKit and unzip. Install Playwright in the test environment. They extract the archive and intercept requests in the browser without running a server. Pass a verified production origin without a trailing slash to run the same checks online.
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install webkit
+node build.mjs --zip
+REPORT=reports/local node tests/site.mjs
+REPORT=reports/live SITE_URL=https://app.8en9nd4j.link node tests/site.mjs
+```
+
+Tests cover desktop and phone layouts, keyboard and touch navigation, policy text, repeated visits, isolated resources, no-script fallback and simulated host messages. A real iOS host must register the agreed channel and perform its own end-to-end test. The website never handles sign-in or payments.

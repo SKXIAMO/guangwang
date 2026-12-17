@@ -1,12 +1,6 @@
-[build.environment]
-  NPM_FLAGS = "--version"
-  NODE_VERSION = "16"
-
 [build]
-  publish = "dist"
-  command = "npx pnpm i --store=node_modules/.pnpm-store && npx pnpm run build"
-
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+  command = "node build.mjs"
+  publish = "build/site"
+[build.environment]
+  NODE_VERSION = "22"
+  NPM_FLAGS = "--version"
