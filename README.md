@@ -15,10 +15,16 @@ The optional archive command uses the system zip utility. The publish directory 
 
 ## Routes
 
-- `/` contains the introduction and the illustrated product tour.
+- `src/index.html` builds to `index.html` at `/` for the introduction and illustrated tour.
 - `/support/` contains the support email and help topics.
 - `/privacy/` and `/terms/` use the app copy in `src/documents.mjs`. Check this file against the app's current English text and contact before each release. Legacy `/users` redirects to the agreement.
-- `/welcome/` is a self-contained welcome screen. The initial document includes the button, styles and bridge script. Content-hashed files live under this path. No site-wide script, preload, service worker or API request is required.
+- `src/welcome.html` builds to `welcome/index.html` at `/welcome/` on the same domain. Use the trailing slash in the host to avoid a redirect. This document works independently of the tour and does not load its scripts, styles, fonts, images or data.
+
+## Welcome screen
+
+The initial HTML contains the styles, start handler, logo, favicon, two font subsets and a 24 × 36 preview of the original studio photo. The only separate request is the high-priority 800 × 1200 WebP in the same directory. The button works before the photo arrives and keeps its position if the image fails. The public HTML contains no personal data. Browsers can reuse it for five minutes before revalidation. The photo filename includes a content hash and can be cached for one year.
+
+The small files in `assets/welcome/` are prepared in advance. If the title or brand changes, update the WOFF2 subsets with FontTools using the visible uppercase title and exact brand spelling. Keep the font licenses with the page. Use the same source photograph and aspect ratio for both WebP files. The regular build needs no asset conversion tools.
 
 The start button sends the string `start` to the host's jevuStart channel, including its WKWebView form. If only ReactNativeWebView is available it sends `enter`. An ordinary browser follows the link to the feature tour. Repeated taps are suppressed while the host responds. The page accepts no destination supplied by a query parameter.
 

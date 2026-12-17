@@ -34,12 +34,19 @@ const webAssets = [
   'licenses.txt',
 ]
 for (const asset of webAssets) copyFileSync('assets/' + asset, tmp + '/media/' + asset)
-const welcome = read('src/welcome.html').replace(/FILE\(([\w.-]+)\)/g, (_, name) => {
-  const bytes = readFileSync('assets/' + name)
-  const file = name.replace('.', '-' + sha(bytes).slice(0, 10) + '.')
-  put('welcome/' + file, bytes)
-  return './' + file
-})
+
+// Only the full-size studio photo needs a second request.
+const photo = readFileSync('assets/welcome/leap.webp')
+const photoName = 'leap-' + sha(photo).slice(0, 10) + '.webp'
+put('welcome/' + photoName, photo)
+const mime = { png: 'image/png', webp: 'image/webp', woff2: 'font/woff2' }
+const welcome = read('src/welcome.html')
+  .replaceAll('PHOTO_URL', './' + photoName)
+  .replace(/INLINE\(([\w-]+)\.(png|webp|woff2)\)/g, (_, name, ext) => {
+    const bytes = readFileSync('assets/welcome/' + name + '.' + ext)
+    return 'data:' + mime[ext] + ';base64,' + bytes.toString('base64')
+  })
+  .replace(/\n[ \t]+/g, '\n')
 put('welcome/index.html', welcome)
 copyFileSync('assets/welcome-licenses.txt', tmp + '/welcome/licenses.txt')
 put('media/site.css', read('src/site.css'))
@@ -105,53 +112,49 @@ const questions = (pairs) =>
     )
     .join('')
 const contact = `<a class="email" href="mailto:${developerEmail}">${developerEmail}${arrow()}</a>`
-const home = `<main id="main">
-  <section class="hero" aria-labelledby="title">
-    <picture class="scene">
-      <source media="(max-width: 700px)" srcset="./media/leap.webp">
-      <img src="./media/studio.webp" alt="A dancer suspended in a leap across a sunlit wooden studio" fetchpriority="high">
-    </picture>
-    <div class="wrap intro">
-      <h1 id="title">Find your<br><span>next <span class="move">move.<svg viewBox="0 0 374 43" fill="currentColor" aria-hidden="true"><path d="M2 27Q99 -1 348 2l23 5-34 4 14 2C199 13 98 24 18 39L5 36l13-5-18 1Z"/><path d="M85 34Q209 10 315 17l-5 3Q203 21 74 41Z"/></svg></span></span></h1>
-      <p>Watch short dance videos, share your choreography and meet dancers in themed chat rooms.</p>
-      <a class="button" href="#features">Explore Vedol ${arrow('down')}</a>
-    </div>
-    <svg class="rays" viewBox="0 0 103 115" fill="currentColor" aria-hidden="true"><path d="M12 3Q15 1 21 9L48 69Q47 76 41 70L8 13Q5 6 12 3ZM72 14Q83 9 81 24L70 65Q65 70 64 64L67 23Z M2 70Q3 64 11 68L34 89Q41 98 30 95L4 79Z"/></svg>
-  </section>
-  <div class="tape" aria-hidden="true"><div>${['Hip hop', 'Ballet', 'Freestyle', 'Contemporary', 'Breaking', 'House', 'Jazz', 'Popping', 'Locking', 'Hip hop', 'Ballet', 'Freestyle'].map((name) => `<span>${name}</span>${spark}`).join('')}</div></div>
-  <section class="showcase" id="features" aria-labelledby="features-title">
-    <div class="wrap split">
-      <div class="features-text">
-        <h2 id="features-title">Inside <span>Vedol</span></h2>
-        <div class="steps">
-          ${features
-            .map(
-              (feature, i) => `<details name="demo"${i === 0 ? ' open' : ''}>
+const genres = [
+  'Hip hop',
+  'Ballet',
+  'Freestyle',
+  'Contemporary',
+  'Breaking',
+  'House',
+  'Jazz',
+  'Popping',
+  'Locking',
+  'Hip hop',
+  'Ballet',
+  'Freestyle',
+]
+const home = read('src/index.html')
+  .replaceAll('{{arrow-out}}', arrow())
+  .replace('{{arrow-down}}', arrow('down'))
+  .replace('{{spark}}', spark)
+  .replace('{{genres}}', genres.map((name) => '<span>' + name + '</span>' + spark).join(''))
+  .replace(
+    '{{steps}}',
+    features
+      .map(
+        (feature, i) => `<details name="demo"${i === 0 ? ' open' : ''}>
             <summary><span class="index">0${i + 1}</span>${feature.title}${arrow('right')}</summary>
             <p>${feature.info}</p>
             <noscript><a href="./media/${feature.image}.webp">View screen</a></noscript>
           </details>`,
-            )
-            .join('')}
-        </div>
-      </div>
-      <div class="demo" data-reveal>
-        <div class="disc"></div>
-        ${spark}
-        <div class="phone">
-          ${features.map((feature, i) => `<img width="375" height="812" src="./media/${feature.image}.webp" alt="${feature.alt}" loading="lazy" ${i ? 'hidden' : ''}>`).join('')}
-        </div>
-        <svg class="loop" viewBox="0 0 244 145" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M235 121C179 153 67 121 75 65 80 30 136 55 109 83 82 112 20 67 21 14M5 50Q12 24 21 9L45 37"/></svg>
-      </div>
-    </div>
-  </section>
-  <section class="answers" id="faq" aria-labelledby="faq-title">
-    <div class="wrap split" data-reveal>
-      <div><h2 id="faq-title">Questions<span>?</span></h2><a class="textlink" href="./support/">Get support ${arrow('out')}</a></div>
-      <div class="faqs">${questions(faq.slice(0, 4))}</div>
-    </div>
-  </section>
-</main>`
+      )
+      .join(''),
+  )
+  .replace(
+    '{{previews}}',
+    features
+      .map(
+        (feature, i) =>
+          `<img width="375" height="812" src="./media/${feature.image}.webp" alt="${feature.alt}" loading="lazy" ${i ? 'hidden' : ''}>`,
+      )
+      .join(''),
+  )
+  .replace('{{questions}}', questions(faq.slice(0, 4)))
+put('index.html', home)
+
 const support = `<main id="main" class="page wrap">
   <section><h1>Vedol <span>support</span></h1>
   <p>Need help with a video, your account or a room? Email the developer with the steps you took, your device model and what happened. Leave out passwords and private messages.</p>
@@ -166,7 +169,7 @@ const policy = (doc) => `<main id="main" class="page wrap">
   </article>
 </main>`
 function page(path, title, description, body) {
-  const base = path ? '../' : './'
+  const base = '../'
   const logo = `<a href="${base}" class="brand" aria-label="Vedol home"><img src="${base}media/mark.png" width="44" height="30" alt="">Vedol</a>`
   put(
     path + 'index.html',
@@ -182,7 +185,7 @@ function page(path, title, description, body) {
   <link href="${base}media/site.css" rel="stylesheet">
   <script src="${base}media/site.js" defer></script>
 </head>
-<body class="${path ? 'document' : 'landing'}">
+<body class="document">
 <a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap bar">
   ${logo}
@@ -197,12 +200,6 @@ ${body}
   )
 }
 page(
-  '',
-  'Vedol — Find your next move',
-  'Discover short dance videos, publish your own choreography and swap practice tips in themed dance rooms.',
-  home,
-)
-page(
   'support/',
   'Vedol Support',
   'Get help with Vedol, from posting your first routine to managing your account.',
@@ -211,10 +208,7 @@ page(
 page('privacy/', 'Privacy Policy — Vedol', privacy.intro, policy(privacy))
 page('terms/', 'User Agreement — Vedol', agreement.intro, policy(agreement))
 put('_redirects', read('src/_redirects'))
-const cache = readdirSync(tmp + '/welcome')
-  .filter((name) => /-[0-9a-f]{10}\./.test(name))
-  .map((name) => '/welcome/' + name + '\n  Cache-Control: public, max-age=31536000, immutable')
-  .join('\n')
+const cache = '/welcome/' + photoName + '\n  Cache-Control: public, max-age=31536000, immutable'
 put('_headers', read('src/_headers') + '\n' + cache + '\n')
 mkdirSync('build', { recursive: true })
 if (existsSync('build/site')) rmSync('build/site', { recursive: true })

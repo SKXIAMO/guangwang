@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Vedol — Find your next move</title>
+  <meta name="description" content="Discover short dance videos, publish your own choreography and swap practice tips in themed dance rooms.">
+  <link rel="canonical" href="https://app.8en9nd4j.link/">
+  <link rel="icon" type="image/png" href="./media/icon.png">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="./media/headline.woff2">
+  <link href="./media/site.css" rel="stylesheet">
+  <script src="./media/site.js" defer></script>
+</head>
+<body class="landing">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+  <a href="./" class="brand" aria-label="Vedol home"><img src="./media/mark.png" width="44" height="30" alt="">Vedol</a>
+  <nav aria-label="Main"><a href="./#features">Features</a><a href="./#faq">FAQ</a><a href="./support/" class="support" >Support {{arrow-out}}</a></nav>
+</div></header>
+<main id="main">
+  <section class="hero" aria-labelledby="title">
+    <picture class="scene">
+      <source media="(max-width: 700px)" srcset="./media/leap.webp">
+      <img src="./media/studio.webp" alt="A dancer suspended in a leap across a sunlit wooden studio" fetchpriority="high">
+    </picture>
+    <div class="wrap intro">
+      <h1 id="title">Find your<br><span>next <span class="move">move.<svg viewBox="0 0 374 43" fill="currentColor" aria-hidden="true"><path d="M2 27Q99 -1 348 2l23 5-34 4 14 2C199 13 98 24 18 39L5 36l13-5-18 1Z"/><path d="M85 34Q209 10 315 17l-5 3Q203 21 74 41Z"/></svg></span></span></h1>
+      <p>Watch short dance videos, share your choreography and meet dancers in themed chat rooms.</p>
+      <a class="button" href="#features">Explore Vedol {{arrow-down}}</a>
+    </div>
+    <svg class="rays" viewBox="0 0 103 115" fill="currentColor" aria-hidden="true"><path d="M12 3Q15 1 21 9L48 69Q47 76 41 70L8 13Q5 6 12 3ZM72 14Q83 9 81 24L70 65Q65 70 64 64L67 23Z M2 70Q3 64 11 68L34 89Q41 98 30 95L4 79Z"/></svg>
+  </section>
+  <div class="tape" aria-hidden="true"><div>{{genres}}</div></div>
+  <section class="showcase" id="features" aria-labelledby="features-title">
+    <div class="wrap split">
+      <div class="features-text">
+        <h2 id="features-title">Inside <span>Vedol</span></h2>
+        <div class="steps">
+          {{steps}}
+        </div>
+      </div>
+      <div class="demo" data-reveal>
+        <div class="disc"></div>
+        {{spark}}
+        <div class="phone">
+          {{previews}}
+        </div>
+        <svg class="loop" viewBox="0 0 244 145" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M235 121C179 153 67 121 75 65 80 30 136 55 109 83 82 112 20 67 21 14M5 50Q12 24 21 9L45 37"/></svg>
+      </div>
+    </div>
+  </section>
+  <section class="answers" id="faq" aria-labelledby="faq-title">
+    <div class="wrap split" data-reveal>
+      <div><h2 id="faq-title">Questions<span>?</span></h2><a class="textlink" href="./support/">Get support {{arrow-out}}</a></div>
+      <div class="faqs">{{questions}}</div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap bar"><a href="./" class="brand" aria-label="Vedol home"><img src="./media/mark.png" width="44" height="30" alt="">Vedol</a>
+  <nav aria-label="Footer"><a href="./support/">Support</a><a href="./privacy/">Privacy Policy</a><a href="./terms/">User Agreement</a></nav>
+  <small>© 2026 Vedol</small>
+</div></footer>
+</body></html>

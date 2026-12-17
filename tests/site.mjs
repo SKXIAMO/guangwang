@@ -89,6 +89,13 @@ async function gallery() {
   await p.close()
 }
 async function verify() {
+  const home = readFileSync(join(root, 'index.html'), 'utf8')
+  const welcome = readFileSync(join(root, 'welcome/index.html'), 'utf8')
+  assert.match(home, /class="landing"/)
+  assert.doesNotMatch(home, /jevuStart|\{\{/)
+  assert.match(welcome, /jevuStart/)
+  assert.doesNotMatch(welcome, /\/media\/|PHOTO_URL|INLINE\(/)
+  pass('Two separate HTML documents with resolved asset paths')
   apple = await webkit.launch()
   for (const [w, h, engine] of [
     [1440, 900, chrome],
@@ -101,6 +108,11 @@ async function verify() {
     const events = []
     p.on('request', (r) => events.push(new URL(r.url()).pathname))
     await go(p, '/welcome/')
+    assert.deepEqual(await p.evaluate(() => Array.from(document.fonts, (f) => f.status).sort()), [
+      'loaded',
+      'loaded',
+    ])
+    assert(await p.locator('.brand img').evaluate((img) => img.naturalWidth > 0))
     const button = p.locator('.start')
     const bounds = await button.boundingBox()
     assert(bounds.y + bounds.height <= h + 1, 'Start off-screen ' + w)
@@ -206,7 +218,7 @@ async function verify() {
       uploadThroughput: 93750,
     })
   const requests = []
-  cold.on('request', (r) => requests.push(new URL(r.url()).pathname))
+  cold.on('request', (r) => requests.push(r.url()))
   await cold.addInitScript(() => {
     new MutationObserver((m, observer) => {
       if (document.querySelector('.start')) {
@@ -240,12 +252,53 @@ async function verify() {
     network: remote ? '150ms latency, 1.5 Mbps down' : 'intercepted ZIP',
     cold: await perf(),
   }
+  assert.equal(requests.length, 2, JSON.stringify(requests))
+  assert.equal(requests[0], origin + '/welcome/')
+  assert.match(requests[1].slice(origin.length), /^\/welcome\/leap-[0-9a-f]{10}\.webp$/)
+  assert.equal(report.welcome.cold.requests, 2)
+  assert(report.welcome.cold.bytes <= 64 * 1024, 'Welcome transfer exceeds 64 KiB')
   await go(cold, '/welcome/')
   await cold.waitForTimeout(300)
   report.welcome.repeat = await perf()
-  report.welcome.externalRequests = requests.filter((name) => !name.startsWith('/welcome/')).length
+  report.welcome.externalRequests = requests.filter(
+    (name) => !name.startsWith(origin + '/welcome/'),
+  ).length
   assert.equal(report.welcome.externalRequests, 0)
   await cold.close()
+  pass('Welcome requests only its document and cacheable photo within 64 KiB')
+
+  // Hold the large photo until the visitor has already used the start button.
+  const slow = await visit(375, 812)
+  const photo = Promise.withResolvers()
+  await slow.addInitScript(() => {
+    window.calls = []
+    window.jevuStart = { postMessage: (m) => window.calls.push(m) }
+  })
+  await slow.route('**/welcome/*.webp', async (r) => {
+    await photo.promise
+    await r.fallback()
+  })
+  const start = slow.locator('.start')
+  let before
+  try {
+    await slow.goto(origin + '/welcome/', { waitUntil: 'domcontentloaded' })
+    await slow.evaluate(() => document.fonts.ready)
+    assert.equal(await slow.evaluate(() => document.readyState), 'interactive')
+    before = await start.boundingBox()
+    assert(before && before.y + before.height <= 812)
+    await shot(slow, 'welcome-placeholder-375')
+    await start.tap()
+    await start.tap()
+    assert.deepEqual(await slow.evaluate(() => window.calls), ['start'])
+  } finally {
+    photo.resolve()
+  }
+  await slow.waitForLoadState('load')
+  await start.tap()
+  assert.deepEqual(await slow.evaluate(() => window.calls), ['start'])
+  assert.deepEqual(await start.boundingBox(), before)
+  await slow.close()
+  pass('Start works before photo arrival without layout shift or duplicate handoff')
   for (const bridge of ['jevuStart', 'ReactNativeWebView', 'wk', 'error']) {
     const p = await visit(375, 812)
     await p.addInitScript((bridge) => {
