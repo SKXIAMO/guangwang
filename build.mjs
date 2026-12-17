@@ -12,7 +12,7 @@ import {
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { agreement, privacy, developerEmail, edition, revision } from './src/documents.mjs'
+import { agreement, privacy, developerEmail, edition } from './src/documents.mjs'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const read = (p) => readFileSync(p, 'utf8')
@@ -57,51 +57,70 @@ const spark = `<svg class="spark" viewBox="0 0 32 32" fill="currentColor" aria-h
 const features = [
   {
     title: 'Discover routines',
-    info: 'Start with Popular. Tap a video to watch the full routine, then tap the dancer’s name to see more of their work.',
+    info: 'Catch a detail you love, like a pause before the beat drops. Watch the full routine and follow the dancer for more.',
     image: 'discover',
     alt: 'Popular dance videos and the creator leaderboard in Vedol',
   },
   {
     title: 'Share your take',
-    info: 'Tap + next to Popular, pick a video from your phone and add a caption. Tap Save to publish it to your profile.',
+    info: 'Post a clip from rehearsal or a finished piece. Add a caption to tell people what you tried or whose choreography inspired you.',
     image: 'publish',
     alt: 'The video picker, caption field and Save button',
   },
   {
     title: 'Join a dance room',
-    info: 'Open Chat room and choose a topic. Ask how to land a turn, trade practice tips or start a room for your own crew.',
+    info: 'Stuck on the last eight counts? Ask other dancers how they practice the transition, or start a room for your crew.',
     image: 'rooms',
     alt: 'Themed room with a host, dancers and practice notes',
   },
 ]
 const faq = [
   [
-    'Can I watch without an account?',
-    'Yes. After reviewing the terms and selecting the agreement checkbox, choose “I’m new” to browse as a guest. Sign in to publish videos, message dancers or join a room.',
+    'Can I watch without signing up?',
+    'Yes. You can explore videos as a guest. Sign in when you’re ready to share a routine, message a dancer or join a room.',
+  ],
+  [
+    'What can I post?',
+    'A few counts from practice, your own choreography or a fresh take on a routine you love. Use music and footage you have permission to share, and credit the choreographer.',
+  ],
+  [
+    'How do I find a dancer again?',
+    'Tap the dancer’s name on a video and choose Follow. You can find their profile later under Following on your own profile.',
+  ],
+  [
+    'What happens in a dance room?',
+    'Dancers share practice tips in a public conversation. Ask how to land a turn or start a room about a style you love. For a one-to-one conversation, send a direct message.',
+  ],
+]
+
+const help = [
+  [
+    'How do I watch as a guest?',
+    'Review the User Agreement and Privacy Policy. If you agree, select the checkbox and tap “I’m new” to start watching.',
   ],
   [
     'How do I post my first video?',
-    'Sign in, tap + beside Popular and select the video icon. Choose a clip you have permission to share, add a caption if you like and tap Save. You’ll find the video on your profile.',
+    'Sign in and tap + beside Popular. Tap the video icon, choose a clip from your phone and add a caption if you like. Tap Save to publish it on your profile.',
   ],
   [
-    'How do dance rooms work?',
-    'Select Chat room, choose a room and type a message. Tap Create to start one with your own topic. Room posts are public. Live room audio is currently unavailable.',
+    'How do I join or start a dance room?',
+    'Open Chat room and pick a topic to join the conversation. Tap Create to start your own room. Everyone can read room messages. Rooms support text conversations. For voice notes, use a direct message.',
   ],
   [
-    'Can I send a voice message?',
-    'Open a private conversation, switch to voice and hold the microphone to record. Allow microphone access when prompted. Release to send.',
+    'How do I send a voice note?',
+    'Open a direct conversation and switch to voice. Allow microphone access when prompted. Press and hold to record, then release to send.',
   ],
   [
     'How do I report or block someone?',
-    'Open the menu on their video or profile. Choose Report to submit a concern or Blacklist to block the account. You can review blocked accounts in Settings.',
+    'Open the menu on their video or profile. Choose Report to tell us what happened, or Blacklist to block the account. You can review blocked accounts in Settings under Blacklist.',
   ],
   [
     'What if I can’t sign in?',
-    'Check your connection and use the email and password you registered with. If you see a message about too many attempts, wait before trying again. Automatic password resets are unavailable. Never email a password.',
+    'Check your connection and enter the email address and password you used to sign up. If you see a warning about too many attempts, wait before trying again. Automatic password resets are unavailable. Never send your password by email.',
   ],
   [
     'How do I delete my account?',
-    'Open your profile, tap Settings, then Delete Account and confirm. Save a copy of any work you want to keep first. The Privacy Policy explains what may remain after deletion.',
+    'Save copies of any videos you want to keep. Open your profile, tap Settings, choose Delete Account and confirm. You can’t undo this. The Privacy Policy explains what may remain after deletion.',
   ],
 ]
 const questions = (pairs) =>
@@ -152,20 +171,20 @@ const home = read('src/index.html')
       )
       .join(''),
   )
-  .replace('{{questions}}', questions(faq.slice(0, 4)))
+  .replace('{{questions}}', questions(faq))
 put('index.html', home)
 
 const support = `<main id="main" class="page wrap">
   <section><h1>Vedol <span>support</span></h1>
-  <p>Need help with a video, your account or a room? Email the developer with the steps you took, your device model and what happened. Leave out passwords and private messages.</p>
+  <p>Need help with your account, a video or a dance room? Tell us what happened and what you were trying to do. Please leave out passwords and private messages.</p>
   ${contact}</section>
-  <section><h2>Common questions</h2><div class="faqs">${questions(faq)}</div></section>
+  <section><h2>Common questions</h2><div class="faqs">${questions(help)}</div></section>
 </main>`
 const policy = (doc) => `<main id="main" class="page wrap">
-  <article data-revision="${revision}">
+  <article>
     <h1>${doc.title}</h1><small>Vedol &nbsp; / &nbsp; ${edition}</small><p>${doc.intro}</p>
     ${doc.sections.map(([title, body]) => `<h2>${title}</h2><p>${body}</p>`).join('')}
-    <h2>Contact the developer</h2>${contact}
+    <h2>Contact Vedol</h2>${contact}
   </article>
 </main>`
 function page(path, title, description, body) {

@@ -88,6 +88,13 @@ async function gallery() {
   }
   await p.close()
 }
+// Check all public pages, including metadata and collapsed answers.
+function checkPublicPage(html) {
+  assert.doesNotMatch(html, /data-revision|\/api\/|localhost|127\.0\.0\.1|appId=|\.pages\.dev/i)
+  for (const match of html.matchAll(/https?:\/\/[^\s/"'<>]+/g)) {
+    assert.equal(match[0], 'https://app.8en9nd4j.link')
+  }
+}
 async function verify() {
   const home = readFileSync(join(root, 'index.html'), 'utf8')
   const welcome = readFileSync(join(root, 'welcome/index.html'), 'utf8')
@@ -96,6 +103,10 @@ async function verify() {
   assert.match(welcome, /jevuStart/)
   assert.doesNotMatch(welcome, /\/media\/|PHOTO_URL|INLINE\(/)
   pass('Two separate HTML documents with resolved asset paths')
+  for (const route of ['', 'welcome/', 'support/', 'privacy/', 'terms/']) {
+    checkPublicPage(readFileSync(join(root, route, 'index.html'), 'utf8'))
+  }
+  pass('Public page metadata and links')
   apple = await webkit.launch()
   for (const [w, h, engine] of [
     [1440, 900, chrome],
@@ -113,6 +124,7 @@ async function verify() {
       'loaded',
     ])
     assert(await p.locator('.brand img').evaluate((img) => img.naturalWidth > 0))
+    checkPublicPage(await p.content())
     const button = p.locator('.start')
     const bounds = await button.boundingBox()
     assert(bounds.y + bounds.height <= h + 1, 'Start off-screen ' + w)
@@ -163,6 +175,8 @@ async function verify() {
       await p
         .locator('.showcase')
         .screenshot({ path: join(output, 'rooms-' + w + '.png'), animations: 'disabled' })
+    checkPublicPage(await p.content())
+    assert.equal(await p.locator('.answers details').count(), 4)
     const question = p.locator('.answers details').first()
     await question.locator('summary').click()
     assert(await question.locator('p').isVisible())
@@ -170,6 +184,8 @@ async function verify() {
     assert(!(await question.locator('p').isVisible()))
     await p.locator('.textlink').click()
     await p.waitForURL(origin + '/support/')
+    checkPublicPage(await p.content())
+    assert.equal(await p.locator('details').count(), 7)
     const item = p.locator('details').last()
     await item.locator('summary').click()
     assert.match(await item.innerText(), /Delete Account/)
@@ -183,6 +199,7 @@ async function verify() {
       await p.waitForURL(origin + '/' + path + '/')
       await go(p, '/' + path + '/')
       await p.reload()
+      checkPublicPage(await p.content())
       assert.equal(await p.locator('article > p').first().innerText(), doc.intro)
       assert.deepEqual(
         await p
@@ -192,10 +209,10 @@ async function verify() {
           ),
         doc.sections,
       )
-      assert.match(await p.locator('article small').innerText(), new RegExp(edition))
+      assert((await p.locator('article small').innerText()).includes(edition))
       assert.equal((await p.locator('.email').textContent()).trim(), developerEmail)
       assert.equal(await p.locator('a.email').getAttribute('href'), 'mailto:' + developerEmail)
-      if (w === 390) await shot(p, path)
+      if (w === 390) await shot(p, path, true)
     }
     await p.locator('header .brand').click()
     await p.waitForURL(origin + '/')
@@ -207,6 +224,16 @@ async function verify() {
       'welcome first paint, reload, CTA, app preview, FAQ, support and legal copy',
     ])
   }
+  const keyboard = await visit(375, 812)
+  await go(keyboard, '/support/')
+  const skip = keyboard.locator('.skip')
+  assert((await skip.boundingBox()).y < 0)
+  await keyboard.keyboard.press('Tab')
+  assert((await skip.boundingBox()).y >= 0)
+  await keyboard.keyboard.press('Enter')
+  await keyboard.waitForURL(origin + '/support/#main')
+  await keyboard.close()
+  pass('Skip link stays out of the copy and works with a keyboard')
   const cold = await visit(375, 812)
   const cdp = await cold.context().newCDPSession(cold)
   await cdp.send('Network.enable')
@@ -371,11 +398,26 @@ async function verify() {
   pass('Hero entry, scroll reveal and preview transitions')
   if (remote) {
     const p = await visit(375, 812)
-    for (const path of ['/users', '/users/', '/privacy', '/welcome', '/support']) {
+    for (const path of [
+      '/users',
+      '/users/',
+      '/agreement',
+      '/terms.html',
+      '/privacy.html',
+      '/privacy',
+      '/welcome',
+      '/support',
+    ]) {
       const r = await p.goto(origin + path)
       assert.equal(r.status(), 200)
       const active = new URL(p.url()).pathname
-      assert.equal(active, path.startsWith('/users') ? '/terms/' : path + '/')
+      const terms = path.startsWith('/users') || path === '/agreement' || path === '/terms.html'
+      assert.equal(active, terms ? '/terms/' : path.replace('.html', '') + '/')
+      checkPublicPage(await p.content())
+      if (terms || active === '/privacy/') {
+        const doc = terms ? agreement : privacy
+        assert.equal(await p.locator('article > p').first().innerText(), doc.intro)
+      }
     }
     await p.close()
     pass('Existing URLs and clean URLs')

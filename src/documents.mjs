@@ -1,36 +1,35 @@
-// Bump the revision whenever a new agreement or policy needs fresh consent.
-export const revision = 'vedol-online-2-20261216'
-export const edition = 'Effective December 16, 2026'
+// Public website copy. Keep the data practices consistent with the app's notices.
+export const edition = 'Effective December 16, 2026 · Updated December 17, 2026'
 export const developerEmail = 'zhangyuhang200866@icloud.com'
 
 export const agreement = {
   title: 'User Agreement',
   intro:
-    'Welcome to Vedol. These terms cover how you discover dance videos, share routines and take part in conversations.',
+    'Welcome to Vedol. These terms apply when you watch dance videos, share your work or talk with other dancers.',
   sections: [
     [
-      'Using Vedol',
-      'By choosing “I agree”, you accept these terms and acknowledge the Privacy Policy. If you decline, you can still read both documents. Guests can browse. To post, message or join a room, sign in.',
+      'Getting started',
+      'When you tap “I agree”, you accept these terms and acknowledge the Privacy Policy. You can read both documents before you decide. You can watch as a guest. Sign in to publish a routine, send a message or join a dance room.',
     ],
     [
       'Your account',
-      'Use a unique password and keep it safe. Sign in with the same email and password to access your account on another device. Email verification and automatic password recovery are unavailable. Never share your login details.',
+      'Use an email address you control and a unique password. You’ll need both to sign in on another device. Vedol does not verify email ownership or offer automatic password resets. Keep your password safe and never share it.',
     ],
     [
-      'Your choreography and music',
-      'You keep your rights to your work. You allow Vedol to host and display content you publish. Only share videos, music and images you have permission to use. Ask everyone you film for consent and credit the creators who inspire you.',
+      'Your videos and music',
+      'You keep the rights to your work. When you post, you give Vedol permission to host and show that content. Share only videos, music and images you have permission to use. Get consent from everyone you film and credit the choreographers who inspired you.',
     ],
     [
       'Respect other dancers',
-      'Do not harass, threaten or impersonate others. Do not share private information without permission, exploit minors, or post violent or sexually explicit material. Do not encourage dangerous challenges. Keep feedback about the work and respect personal boundaries.',
+      'Keep feedback about the dance and respect personal boundaries. Do not harass, threaten or impersonate anyone, share private information without permission, exploit minors, post violent or sexually explicit material, or encourage dangerous challenges.',
     ],
     [
-      'Blocking and reporting',
-      'Open the menu on a work or profile to block someone or submit a report. Manage blocks in Settings under Blacklist. Vedol stores reports online. To contact the developer about a concern or a rights complaint, email the address below.',
+      'Dance rooms and messages',
+      'Room posts are public. Use a direct message when you want to talk to one person. You can send voice notes in direct messages. Other people in a room cannot hear you through a live microphone.',
     ],
     [
-      'Rooms and messages',
-      'Room posts are public. Direct messages are intended for the two participants. Live room audio is not transmitted between devices.',
+      'Reporting and blocking',
+      'Open the menu on a video or profile. Choose Report to tell us about a concern or Blacklist to block the account. You can manage blocked accounts in Settings. For a copyright concern, email us with a link to the work and a description of the issue.',
     ],
     [
       'Gifts and diamonds',
@@ -38,46 +37,51 @@ export const agreement = {
     ],
     [
       'Leaving Vedol',
-      'Use Settings to log out or choose Delete Account to remove the profile and posts you created. Keep separate copies of your videos. Public media links and copies saved by other people may remain accessible.',
+      'You can log out at any time in Settings. To request removal of your profile and posts, choose Delete Account and confirm. Save copies of videos you want to keep first. Links to public media and copies other people saved may still be available.',
     ],
   ],
 }
+
 export const privacy = {
   title: 'Privacy Policy',
   intro:
-    'This policy explains what Vedol uses when you watch a routine, create a profile, post a video or take part in a conversation.',
+    'This policy explains what information Vedol uses, what other people can see and how you can manage your information.',
   sections: [
     [
-      'Your account and profile',
-      'Vedol derives a sign-in identifier from the email and password you enter. HNOpen uses the identifier to return a session. This device stores your session and agreement choices. Guest visits use a random sign-in identifier saved on this device until you clear the app data. Your birthday, country, gender, message keys and block list are stored in private account records. Your profile name, photo and an identifier derived from your email are visible to other accounts through the service.',
+      'Signing in',
+      'We use your email and password to create a sign-in ID. We work with service providers to sign you in and store your profile, messages and reports. Your device remembers your session and your agreement choices. If you browse as a guest, a random guest ID stays on your device until you clear the app’s data.',
+    ],
+    [
+      'Your profile',
+      'Other people on Vedol can see your display name, profile photo and an ID based on your email address. We keep your birthday, country, gender, list of blocked accounts and message read times in the private part of your account.',
     ],
     [
       'Watching videos',
-      'After you agree, Vedol uses HNOpen to load profiles, posts and interactions. Hosting and media providers may receive your IP address, request time and software information.',
+      'Once you agree, we use hosting and media services to show you profiles, videos and activity. These providers may receive your IP address, the time of your visit and information about the software you use. Vedol does not use advertising or analytics tools.',
     ],
     [
       'What you share',
-      'Vedol stores posts, captions, comments, room messages, likes and follows online. Other accounts can read this information. Cloudflare R2 hosts the photos, video covers and videos you publish. Anyone with a public media link can open it.',
+      'We store your posts, captions, comments, room messages, likes and follows so other accounts can see them. Our media storage providers host the photos, video covers and videos you publish. Anyone with a link to a public photo or video can open it.',
     ],
     [
-      'Messages and microphone',
-      'New direct messages and voice notes are encrypted before they are saved online. Sender and recipient identifiers and message times can be visible through the service. The service holds private keys in restricted account records. With permission, holding the voice button records a note. Joining a seat activates the microphone. Live room audio is neither stored nor transmitted. Turn off microphone access in your device settings.',
+      'Direct messages',
+      'Vedol encrypts new direct messages and voice notes before saving them online. We keep your private message key with your account so you can read your messages on another device. Others on Vedol may be able to see who exchanged messages and when. Avoid sharing sensitive information in messages.',
     ],
     [
-      'Using a shared device',
-      'Log out when you finish using a shared device. Protect your password and avoid including sensitive details in messages. Vedol does not use advertising or analytics tools.',
+      'Your microphone',
+      'With your permission, Vedol uses your microphone while you hold the voice button to record a message. Joining a seat in a dance room also turns on your microphone. Vedol does not record or broadcast live room audio. You can turn off microphone access in your device settings.',
     ],
     [
-      'Reports and email',
-      'Reports are stored privately on HNOpen with your account identifier, the reported account, the selected reason and your description. Saving a report does not guarantee a personal response. If you email the developer, your email provider and the developer receive your address and message. Never send a password.',
+      'Reports and support',
+      'When you report someone, we keep your account ID, the account you reported, the reason and your description private. You may not receive an individual reply. If you email us, your email provider and Vedol receive your email address and message. Never include your password.',
     ],
     [
-      'Your choices and retention',
-      'Edit your profile in Settings. Logging out or clearing device data leaves online records intact. Delete Account requests removal of your profile and records you created. The service may retain deleted records, account identifiers and network logs. Public media, messages created by others and saved copies may remain. Email the developer for help with removal.',
+      'Managing your information',
+      'You can edit your profile in Settings. Log out after using a shared device. Signing out or clearing data on your device leaves your online information in place. To request removal of your profile and records you created, go to Settings and choose Delete Account.',
     ],
     [
-      'Privacy questions',
-      'Contact the developer about access, correction, deletion or how long network records and email are kept. Include only the information needed to identify your request.',
+      'After you delete your account',
+      'We may retain some deleted records, account IDs and connection logs. Public photos and videos, messages written by other people and copies others saved may still be available. Contact us for help finding, correcting or removing your information, or to ask how long we keep logs and emails.',
     ],
   ],
 }

@@ -17,7 +17,7 @@ The optional archive command uses the system zip utility. The publish directory 
 
 - `src/index.html` builds to `index.html` at `/` for the introduction and illustrated tour.
 - `/support/` contains the support email and help topics.
-- `/privacy/` and `/terms/` use the app copy in `src/documents.mjs`. Check this file against the app's current English text and contact before each release. Legacy `/users` redirects to the agreement.
+- `/privacy/` and `/terms/` use public notices in `src/documents.mjs`. Review the account, sharing, microphone, retention and contact details against current app behavior before release. Keep the copy in plain English and keep deployment details out of the published pages. Legacy `/users` redirects to the agreement.
 - `src/welcome.html` builds to `welcome/index.html` at `/welcome/` on the same domain. Use the trailing slash in the host to avoid a redirect. This document works independently of the tour and does not load its scripts, styles, fonts, images or data.
 
 ## Welcome screen
