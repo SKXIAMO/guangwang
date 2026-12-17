@@ -26,7 +26,7 @@ The initial HTML contains the styles, start handler, logo, favicon, two font sub
 
 The small files in `assets/welcome/` are prepared in advance. If the title or brand changes, update the WOFF2 subsets with FontTools using the visible uppercase title and exact brand spelling. Keep the font licenses with the page. Use the same source photograph and aspect ratio for both WebP files. The regular build needs no asset conversion tools.
 
-The start button sends the string `start` to the host's jevuStart channel, including its WKWebView form. If only ReactNativeWebView is available it sends `enter`. An ordinary browser follows the link to the feature tour. Repeated taps are suppressed while the host responds. The page accepts no destination supplied by a query parameter.
+Get started posts the single string `start` on `jevuStart` once per welcome page. The Flutter host switches to its bundled web view. Without the channel the page stays in place. The button has no destination, callback, prompt or timer.
 
 ## Checks
 

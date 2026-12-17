@@ -125,14 +125,16 @@
         max-width: 440px;
         height: 62px;
         border-radius: 40px;
-        text-decoration: none;
+        width: 100%;
+        appearance: none;
+        border: 0;
+        cursor: pointer;
+        font: inherit;
         font-size: 18px;
         background: #fff03e;
         color: #17110b;
         font-weight: 700;
-        transition:
-          transform 0.18s,
-          background 0.18s;
+        transition: transform 0.18s;
         -webkit-tap-highlight-color: transparent;
         touch-action: manipulation;
       }
@@ -145,12 +147,6 @@
       .start:focus-visible {
         outline: 3px solid white;
         outline-offset: 5px;
-      }
-      .start[aria-busy='true'] {
-        background: #ff944f;
-      }
-      [role='status']:not(:empty) {
-        margin-top: 12px;
       }
       .rays {
         position: absolute;
@@ -263,7 +259,7 @@
                 <path d="M85 34Q209 10 315 17l-5 3Q203 21 74 41Z" /></svg></em
           ></span>
         </h1>
-        <a class="start" href="../#features"
+        <button class="start" type="button"
           ><span>Get started</span
           ><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -273,46 +269,14 @@
               stroke-linecap="round"
               stroke-linejoin="round"
             /></svg
-        ></a>
-        <div role="status"></div>
+        ></button>
       </div>
     </main>
     <script>
-      const start = document.querySelector('.start')
-      const statusText = document.querySelector('[role=status]')
-      let timeout
-      function ready() {
-        clearTimeout(timeout)
-        start.removeAttribute('aria-busy')
-        start.firstElementChild.textContent = 'Get started'
-      }
-      function retry() {
-        ready()
-        statusText.textContent = 'Still here? Tap Get started to try again.'
-      }
-      window.addEventListener('pageshow', (event) => {
-        if (event.persisted) ready()
-      })
-      start.addEventListener('click', (event) => {
-        if (start.hasAttribute('aria-busy')) {
-          event.preventDefault()
-          return
-        }
-        const primary = window.jevuStart || window.webkit?.messageHandlers?.jevuStart
-        const channel =
-          typeof primary?.postMessage === 'function' ? primary : window.ReactNativeWebView
-        if (typeof channel?.postMessage !== 'function') return
-        event.preventDefault()
-        start.setAttribute('aria-busy', 'true')
-        start.firstElementChild.textContent = 'Opening Vedol…'
-        statusText.textContent = ''
-        timeout = setTimeout(retry, 6000)
-        try {
-          channel.postMessage(channel === primary ? 'start' : 'enter')
-        } catch {
-          retry()
-        }
-      })
+      document.querySelector('.start').addEventListener('click', () => {
+        const channel = window.jevuStart ?? window.webkit?.messageHandlers?.jevuStart
+        channel?.postMessage('start')
+      }, { once: true })
     </script>
   </body>
 </html>

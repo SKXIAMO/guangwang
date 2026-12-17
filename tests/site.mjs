@@ -101,6 +101,10 @@ async function verify() {
   assert.match(home, /class="landing"/)
   assert.doesNotMatch(home, /jevuStart|\{\{/)
   assert.match(welcome, /jevuStart/)
+  assert.doesNotMatch(
+    welcome,
+    /<a\s|#features|ReactNativeWebView|setTimeout|location\.|aria-busy|role="status"/,
+  )
   assert.doesNotMatch(welcome, /\/media\/|PHOTO_URL|INLINE\(/)
   pass('Two separate HTML documents with resolved asset paths')
   for (const route of ['', 'welcome/', 'support/', 'privacy/', 'terms/']) {
@@ -140,8 +144,12 @@ async function verify() {
       events.every((path) => path.startsWith('/welcome/')),
       events.join(','),
     )
+    assert.equal(await button.getAttribute('type'), 'button')
+    const requestsBeforeTap = events.length
     await button.click()
-    await p.waitForURL(origin + '/#features')
+    assert.equal(p.url(), origin + '/welcome/')
+    assert.equal(events.length, requestsBeforeTap)
+    assert.equal(await button.innerText(), 'Get started')
     await go(p)
     await p
       .locator('.phone img')
@@ -326,46 +334,39 @@ async function verify() {
   assert.deepEqual(await start.boundingBox(), before)
   await slow.close()
   pass('Start works before photo arrival without layout shift or duplicate handoff')
-  for (const bridge of ['jevuStart', 'ReactNativeWebView', 'wk', 'error']) {
-    const p = await visit(375, 812)
-    await p.addInitScript((bridge) => {
+  for (const engine of [chrome, apple]) {
+    const p = await visit(375, 812, {}, engine)
+    await p.addInitScript(() => {
       window.calls = []
-      const target = {
-        postMessage: (m) => {
-          if (bridge === 'error') throw Error('offline')
-          window.calls.push(m)
+      window.webkit = {
+        messageHandlers: {
+          jevuStart: {
+            postMessage: (...args) => window.calls.push(args),
+          },
         },
       }
-      if (bridge === 'wk') window.webkit = { messageHandlers: { jevuStart: target } }
-      else window[bridge === 'error' ? 'jevuStart' : bridge] = target
-    }, bridge)
-    const assets = []
-    await p.route('**/*', async (r) => {
-      const path = new URL(r.request().url()).pathname
-      if (!path.startsWith('/welcome/')) {
-        assets.push(path)
-        return r.abort()
-      }
-      if (path.endsWith('webp')) return r.abort()
-      return r.fallback()
+      window.ReactNativeWebView = { postMessage: () => window.calls.push(['unexpected']) }
     })
+    const urls = []
+    p.on('request', (r) => urls.push(r.url()))
+    await p.route('**/welcome/*.webp', (r) => r.abort())
     await go(p, '/welcome/')
-    await p.locator('.start').evaluate((el) => {
-      el.click()
-      el.click()
-    })
-    if (bridge === 'error') {
-      assert(await p.locator('[role=status]').isVisible())
-      assert.equal(await p.locator('.start').getAttribute('aria-busy'), null)
-    } else {
-      assert.deepEqual(await p.evaluate(() => window.calls), [
-        bridge === 'ReactNativeWebView' ? 'enter' : 'start',
-      ])
-    }
-    assert.deepEqual(assets, [])
-    assert(p.url().endsWith('/welcome/'))
+    assert.deepEqual(await p.evaluate(() => window.calls), [])
+    const beforeClick = urls.length
+    const button = p.locator('.start')
+    const label = await button.innerText()
+    await button.tap()
+    await button.tap()
+    await button.press('Enter')
+    assert.deepEqual(await p.evaluate(() => window.calls), [['start']])
+    assert.equal(p.url(), origin + '/welcome/')
+    assert.equal(urls.length, beforeClick)
+    assert.equal(await button.innerText(), label)
     await p.close()
-    pass('Isolated welcome, no photo, bridge ' + bridge)
+    pass(
+      'Only one jevuStart message, no navigation or extra requests in ' +
+        engine.browserType().name(),
+    )
   }
   const jsOff = await visit(375, 812, { javaScriptEnabled: false })
   await go(jsOff)
@@ -374,7 +375,7 @@ async function verify() {
   assert(await jsOff.locator('.steps details').nth(1).locator('p').isVisible())
   await go(jsOff, '/welcome/')
   await jsOff.locator('.start').click()
-  await jsOff.waitForURL(origin + '/#features')
+  assert.equal(jsOff.url(), origin + '/welcome/')
   await jsOff.close()
   const quiet = await visit(375, 812, { reducedMotion: 'reduce' })
   for (const path of ['/', '/welcome/']) {
@@ -382,7 +383,7 @@ async function verify() {
     assert.equal(await quiet.evaluate(() => document.getAnimations().length), 0)
   }
   await quiet.close()
-  pass('Script-free navigation, reduced motion')
+  pass('No welcome navigation without scripts, reduced motion')
   const motion = await visit(1440, 900)
   await motion.addInitScript(() => {
     window.motion = []
