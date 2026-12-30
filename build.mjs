@@ -69,7 +69,7 @@ const features = [
   },
   {
     title: 'Join a dance room',
-    info: 'Stuck on the last eight counts? Ask other dancers how they practice the transition, or start a room for your crew.',
+    info: 'Stuck on the last eight counts? Join a themed room to listen, post a question or talk through the steps live.',
     image: 'rooms',
     alt: 'Themed room with a host, dancers and practice notes',
   },
@@ -77,7 +77,7 @@ const features = [
 const faq = [
   [
     'Can I watch without signing up?',
-    'Yes. You can explore videos as a guest. Sign in when you’re ready to share a routine, message a dancer or join a room.',
+    'Yes. Guests can watch public videos and browse room topics. Sign in to post, comment, join rooms, message a dancer, buy diamonds or send gifts.',
   ],
   [
     'What can I post?',
@@ -89,14 +89,18 @@ const faq = [
   ],
   [
     'What happens in a dance room?',
-    'Dancers share practice tips in a public conversation. Ask how to land a turn or start a room about a style you love. For a one-to-one conversation, send a direct message.',
+    'Members can listen to live voice and post text. To speak, take an open seat and allow microphone access. You can mute or leave the seat at any time.',
+  ],
+  [
+    'How do virtual gifts affect the leaderboard?',
+    'You can buy diamonds through optional Apple in-app purchases and spend them on gifts for dance videos. Gifts add popularity points to the video and its creator. This can change the creator’s rank on Vedol. Diamonds and gifts have no cash value.',
   ],
 ]
 
 const help = [
   [
     'How do I watch as a guest?',
-    'Review the User Agreement and Privacy Policy. If you agree, select the checkbox and tap “I’m new” to start watching.',
+    'Review the User Agreement and Privacy Policy. If you agree, tap “I agree”, check the agreement box on the welcome screen and tap “I’m new”. To sign in later, open Me, tap Settings and choose Log out. Then choose Login by email.',
   ],
   [
     'How do I post my first video?',
@@ -104,7 +108,11 @@ const help = [
   ],
   [
     'How do I join or start a dance room?',
-    'Open Chat room and pick a topic to join the conversation. Tap Create to start your own room. Everyone can read room messages. Rooms support text conversations. For voice notes, use a direct message.',
+    'Sign in and open the second tab. Choose a room to listen to live audio and post text, or tap Create to start your own. Room messages are public.',
+  ],
+  [
+    'When can other people hear me?',
+    'Listening does not turn on your microphone. Tap an empty seat, confirm with Sure and allow microphone access to speak. Other people in the room can now hear you. Tap the microphone to mute, or tap your seat to leave it.',
   ],
   [
     'How do I send a voice note?',
@@ -112,7 +120,15 @@ const help = [
   ],
   [
     'How do I report or block someone?',
-    'Open the menu on their video or profile. Choose Report to tell us what happened, or Blacklist to block the account. You can review blocked accounts in Settings under Blacklist.',
+    'Open the menu on a video, profile or room. Choose Report and include the video caption or room name and approximate time if you can. Choose Blacklist to block an account. Manage blocks in Me under Settings and Blacklist. You can also contact us at the email above.',
+  ],
+  [
+    'How do I buy diamonds and send a gift?',
+    'Sign in, open Me and tap Balance to see the packs in Wallet. Apple shows the price before you confirm. To spend diamonds, open a video, tap the gift icon and select a gift and quantity. Check the total, tap Give and confirm. Recharge opens Wallet if you need more diamonds.',
+  ],
+  [
+    'What if a purchase is still pending?',
+    'Check your Apple purchase history and reopen Wallet before buying again. If Apple shows a completed purchase and diamonds are missing, email us the pack size and approximate purchase time. Do not send passwords, payment card details or full receipts. Apple handles refund requests.',
   ],
   [
     'What if I can’t sign in?',
@@ -120,7 +136,7 @@ const help = [
   ],
   [
     'How do I delete my account?',
-    'Save copies of any videos you want to keep. Open your profile, tap Settings, choose Delete Account and confirm. You can’t undo this. The Privacy Policy explains what may remain after deletion.',
+    'Save any videos you want to keep. As a signed-in member, open Me, tap Settings, choose Delete Account and confirm. This removes your Vedol profile and account records. Your sign-in identity and public media may remain after this step. For help with guest data or files that are still accessible, email us above. Please leave out passwords and private messages.',
   ],
 ]
 const questions = (pairs) =>
