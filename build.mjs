@@ -120,7 +120,7 @@ const help = [
   ],
   [
     'How do I report or block someone?',
-    'Open the menu on a video, profile or room. Choose Report and include the video caption or room name and approximate time if you can. Choose Blacklist to block an account. Manage blocks in Me under Settings and Blacklist. You can also contact us at the email above.',
+    'Open the menu on a video, profile or room and choose Report. This identifies the account. Describe which video, comment or room post you mean. Include the caption or room name, approximate time and time zone if possible. For live audio, tell us which speaker was involved. Leave out private messages and passwords. Choose Blacklist to block an account. Manage blocks in Me under Settings and Blacklist.',
   ],
   [
     'How do I buy diamonds and send a gift?',
@@ -136,7 +136,7 @@ const help = [
   ],
   [
     'How do I delete my account?',
-    'Save any videos you want to keep. As a signed-in member, open Me, tap Settings, choose Delete Account and confirm. This removes your Vedol profile and account records. Your sign-in identity and public media may remain after this step. For help with guest data or files that are still accessible, email us above. Please leave out passwords and private messages.',
+    'Save any videos you want to keep. As a member, open Me, tap Settings, choose Delete Account and confirm. Your profile and posts leave the app’s active lists. The provider can restore records from its recycle bin. Your sign-in identity and public media may remain. As a guest, Delete Account asks you to sign in. Logging out does not erase your guest ID. For help with guest data or a public file that still opens, email us above. Never send a password.',
   ],
 ]
 const questions = (pairs) =>

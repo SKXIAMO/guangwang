@@ -30,7 +30,7 @@ export const agreement = {
     ],
     [
       'Reporting and blocking',
-      'Use the menu on a video, comment or room post to report a concern or block its author. You can also report a room or block its creator. For a copyright concern, email us with a link to the work and a description of the issue.',
+      'Use the menu on a video, comment or room post to report or block the author. You can also report a room or block its creator. Reports identify the account. Include the video caption or room name and the approximate time to help us locate the content. For a copyright concern, email us with a link to the work and a description of the issue.',
     ],
     [
       'Gifts and diamonds',
@@ -38,7 +38,7 @@ export const agreement = {
     ],
     [
       'Leaving Vedol',
-      'You can log out at any time in Settings. To remove your member profile and records, choose Delete Account and confirm. This removes your balance. Save any videos you want to keep first. Your platform sign-in identity and links to public media may remain available, as can copies other people saved. We retain order identifiers to prevent duplicate credits. Contact us about guest data or files that remain accessible.',
+      'In Me, open Settings and choose Delete Account to remove your member profile, balance and posts from the app. Save your videos first. Our provider moves records to a recoverable recycle bin. Your sign-in identity, links to public media and copies saved by others may remain. We keep order identifiers to prevent duplicate credits. Guests cannot start deletion from Settings in this version. Contact us for help with guest data or files that remain accessible.',
     ],
   ],
 }
@@ -86,15 +86,15 @@ export const privacy = {
     ],
     [
       'Reports and support',
-      'When you report someone, we keep your account ID, the account you reported, the reason and your description private. You may not receive an individual reply. If you email us, your email provider and Vedol receive your email address and message. Never include your password.',
+      'Reports include your account ID, the account you report, your chosen reason and any description you provide. The app does not attach the specific post or message ID. Reports are not public. Authorized staff can review them. If you email us, we receive your email address and message. Never include passwords or private conversations.',
     ],
     [
       'Managing your information',
-      'You can edit your profile in Me and manage blocked accounts in Settings. Log out after using a shared device. Signing out or clearing data on your device leaves your online information in place. To remove your Vedol profile and records you created, go to Settings and choose Delete Account.',
+      'Edit your profile in Me and manage blocked accounts in Settings. You can turn off microphone access in iPhone Settings. Logging out leaves your online information in place. Members can start deletion in Me under Settings by choosing Delete Account. This version asks guests to sign in instead of starting deletion. You can contact us below about guest data, corrections or withdrawing consent.',
     ],
     [
       'After you delete your account',
-      'After deletion, your platform sign-in identity and public media may remain. We keep the account ID and potential media links for cleanup. Messages written by other people and copies they saved may also remain available. Contact us for help finding or correcting your information, or to ask how long we keep service logs and emails.',
+      'The app removes your profile and the records you created from active lists. Our provider moves them to a recycle bin where they can be restored. This step does not erase your sign-in identity or hosted files. Public media links may still work. We keep your account ID and possible media links for cleanup. Messages written by others and copies they saved may remain. Contact us to ask about retained data or a file that still opens.',
     ],
   ],
 }

@@ -196,7 +196,7 @@ async function verify() {
     await p.waitForURL(origin + '/support/')
     checkPublicPage(await p.content())
     assert.equal(await p.locator('details').count(), 10)
-    for (const phrase of ['Sure', 'Balance', 'Recharge', 'Apple purchase history']) {
+    for (const phrase of ['Sure', 'Balance', 'Recharge', 'Apple purchase history', 'time zone']) {
       const answer = p.locator('details').filter({ hasText: phrase })
       await answer.locator('summary').click()
       assert(await answer.locator('p').isVisible())
@@ -205,6 +205,8 @@ async function verify() {
     const item = p.locator('details').last()
     await item.locator('summary').click()
     assert.match(await item.innerText(), /Delete Account/)
+    assert.match(await item.innerText(), /recycle bin/)
+    assert.match(await item.innerText(), /guest ID/)
     assert.equal(await p.locator('a.email').getAttribute('href'), 'mailto:' + developerEmail)
     if (w === 390) await shot(p, 'support', true)
     for (const [path, doc] of [
